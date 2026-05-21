@@ -1,0 +1,27 @@
+---
+- name: Provision local FACL test containers
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Install test containers when inventory requests them
+      ansible.builtin.include_tasks: tasks/provision_containers.yml
+      when: groups.get('facl_test_hosts', []) | length > 0
+
+- name: Validate FACL role on Linux targets
+  hosts: facl_test_hosts
+  vars:
+    facl_pkg_state_latest: "false"
+  tasks:
+    - name: Run FACL role
+      ansible.builtin.include_role:
+        name: ansible-facl
+        public: true
+
+    - name: Assert compatibility switch keeps present package state
+      ansible.builtin.assert:
+        that:
+          - facl_package_state == 'present'
+        quiet: true
+
+    - name: Run FACL behavior validation tasks
+      ansible.builtin.include_tasks: tasks/test_tasks.yml

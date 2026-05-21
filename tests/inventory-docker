@@ -1,0 +1,27 @@
+[local]
+localhost ansible_connection=local
+
+[local:vars]
+ansible_python_interpreter=/usr/local/bin/python3
+
+[debian]
+facl-debian13 ansible_host=facl-debian13 ansible_connection=docker facl_test_container_image=geerlingguy/docker-debian13-ansible:latest
+facl-debian12 ansible_host=facl-debian12 ansible_connection=docker facl_test_container_image=geerlingguy/docker-debian12-ansible:latest
+
+[redhat]
+facl-rocky10 ansible_host=facl-rocky10 ansible_connection=docker facl_test_container_image=geerlingguy/docker-rockylinux10-ansible:latest
+facl-rocky9 ansible_host=facl-rocky9 ansible_connection=docker facl_test_container_image=geerlingguy/docker-rockylinux9-ansible:latest
+
+[ubuntu]
+facl-ubuntu2604 ansible_host=facl-ubuntu2604 ansible_connection=docker facl_test_container_image=geerlingguy/docker-ubuntu2604-ansible:latest
+facl-ubuntu2404 ansible_host=facl-ubuntu2404 ansible_connection=docker facl_test_container_image=geerlingguy/docker-ubuntu2404-ansible:latest
+
+[facl_test_hosts:children]
+debian
+redhat
+ubuntu
+
+[facl_test_hosts:vars]
+ansible_python_interpreter=/usr/bin/python3
+ansible_user=root
+facl_test_provision_containers=true
