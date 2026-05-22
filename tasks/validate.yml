@@ -1,0 +1,18 @@
+---
+- name: Validate FACL package settings
+  ansible.builtin.assert:
+    that:
+      - facl_package_name is string
+      - facl_package_name | length > 0
+      - facl_package_state in ['present', 'latest']
+      - (facl_apt_cache_valid_time | string) is match('^[0-9]+$')
+      - facl_getfacl_command is string
+      - facl_getfacl_command | length > 0
+      - facl_setfacl_command is string
+      - facl_setfacl_command | length > 0
+    quiet: true
+    fail_msg: >-
+      Set facl_package_name to a non-empty package name and
+      facl_package_state to either present or latest. Set
+      facl_apt_cache_valid_time to a non-negative integer. Set
+      facl_getfacl_command and facl_setfacl_command to non-empty command names.

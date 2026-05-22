@@ -1,0 +1,13 @@
+---
+- name: Update apt cache for FACL package
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ facl_apt_cache_valid_time }}"
+  when:
+    - ansible_facts["pkg_mgr"] == "apt"
+    - facl_apt_update_cache | bool
+
+- name: Install FACL package
+  ansible.builtin.package:
+    name: "{{ facl_package_name }}"
+    state: "{{ facl_package_state }}"

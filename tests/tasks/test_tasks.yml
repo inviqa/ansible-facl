@@ -1,0 +1,44 @@
+---
+- name: Create temporary directory for FACL validation
+  ansible.builtin.tempfile:
+    path: /var/tmp
+    state: directory
+    suffix: facl
+  register: facl_test_tmpdir
+
+- name: Validate ACL operations
+  block:
+    - name: Create ACL validation file
+      ansible.builtin.copy:
+        dest: "{{ facl_test_tmpdir.path }}/acl-check.txt"
+        content: "facl validation\n"
+        mode: "0644"
+
+    - name: Apply ACL to validation file
+      ansible.builtin.command:
+        argv:
+          - "{{ facl_setfacl_command }}"
+          - -m
+          - u:root:rw
+          - "{{ facl_test_tmpdir.path }}/acl-check.txt"
+
+    - name: Read ACL from validation file
+      ansible.builtin.command:
+        argv:
+          - "{{ facl_getfacl_command }}"
+          - --absolute-names
+          - "{{ facl_test_tmpdir.path }}/acl-check.txt"
+      register: facl_test_getfacl
+      changed_when: false
+
+    - name: Assert ACL command output contains expected user entry
+      ansible.builtin.assert:
+        that:
+          - "'user:root:rw-' in facl_test_getfacl.stdout"
+        fail_msg: >-
+          Expected getfacl output to include the ACL entry applied by setfacl.
+  always:
+    - name: Remove FACL validation directory
+      ansible.builtin.file:
+        path: "{{ facl_test_tmpdir.path }}"
+        state: absent

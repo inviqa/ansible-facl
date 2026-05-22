@@ -1,0 +1,10 @@
+---
+- name: Validate FACL role inputs
+  ansible.builtin.include_tasks: validate.yml
+
+- name: Install FACL package
+  ansible.builtin.include_tasks: install.yml
+
+- name: Verify FACL command-line tools
+  ansible.builtin.include_tasks: verify.yml
+  when: facl_verify_install | bool

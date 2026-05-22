@@ -1,0 +1,16 @@
+---
+- name: Check getfacl command
+  ansible.builtin.command:
+    argv:
+      - "{{ facl_getfacl_command }}"
+      - --version
+  register: facl_getfacl_version
+  changed_when: false
+
+- name: Check setfacl command
+  ansible.builtin.command:
+    argv:
+      - "{{ facl_setfacl_command }}"
+      - --version
+  register: facl_setfacl_version
+  changed_when: false

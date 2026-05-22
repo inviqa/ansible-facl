@@ -1,0 +1,9 @@
+---
+facl_package_name: acl
+facl_pkg_state_latest: false
+facl_package_state: "{{ 'latest' if facl_pkg_state_latest | bool else 'present' }}"
+facl_apt_update_cache: true
+facl_apt_cache_valid_time: 3600
+facl_verify_install: true
+facl_getfacl_command: getfacl
+facl_setfacl_command: setfacl
